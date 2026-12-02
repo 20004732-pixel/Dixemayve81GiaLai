@@ -109,7 +109,7 @@
     const backgroundImages=[document.getElementById('background-image-a'),document.getElementById('background-image-b')];
     const backgroundVideo=document.getElementById('background-video');
     const getValue=(data,key)=>String(data.get(key)||'').trim();
-    const makeSubmissionId=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+    const normalisePhone=value=>{\n      let phone=String(value||'').replace(/[^0-9+]/g,'');\n      if(phone.startsWith('+84')) phone='0'+phone.slice(3);\n      else if(phone.startsWith('84')&&phone.length>=10) phone='0'+phone.slice(2);\n      if(phone&& !phone.startsWith('0')) phone='0'+phone;\n      return phone;\n    };\n    const makeSubmissionId=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
     const getOrCreateDeviceId=()=>{
       let deviceId=readDeviceState(DEVICE_ID_KEY);
       if(!deviceId){
@@ -209,7 +209,7 @@
       return {
         day:departureDay,
         name:getValue(data,'name'),
-        phone:getValue(data,'phone'),
+        phone:normalisePhone(getValue(data,'phone')),
         zalo:getValue(data,'zalo'),
         plate:getValue(data,'plate'),
         returning:data.get('returning')||'',
