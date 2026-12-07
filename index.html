@@ -33,6 +33,7 @@
       <p class="ribbon">🌸 Xuân đoàn viên · 81 Gia Lai 🌸</p>
       <h1 id="welcome-title">Xin chào! Chào mừng bạn đã đến với link đăng ký cùng Group đi xe máy về 81 Gia Lai</h1>
       <p class="intro">Cùng nhau lên đường, trở về bên gia đình và đón một mùa Tết đoàn viên ấm áp nhé!</p>
+      <button class="btn btn-submit" id="start-registration" type="button">Tiếp tục đăng ký</button>
     </div>
     <div class="welcome" id="date-screen" hidden>
       <img class="logo" src="logo-group-81-gia-lai.png" alt="Logo Group đi xe máy về 81 Gia Lai">
@@ -92,7 +93,10 @@
     const registration=document.getElementById('registration');
     const greetingScreen=document.getElementById('greeting-screen');
     const dateScreen=document.getElementById('date-screen');
+    let transitionStarted=false;
     const beginDateTransition=()=>{
+      if(transitionStarted)return;
+      transitionStarted=true;
       greetingScreen.classList.add('fade-out');
       window.setTimeout(()=>{
         greetingScreen.hidden=true;
@@ -102,6 +106,7 @@
         window.setTimeout(()=>dateScreen.classList.remove('fade-in'),800);
       },650);
     };
+    document.getElementById('start-registration').addEventListener('click',beginDateTransition);
     window.setTimeout(beginDateTransition,2200);
     const form=document.getElementById('signup-form');
     const thanks=document.getElementById('thanks');
@@ -109,7 +114,14 @@
     const backgroundImages=[document.getElementById('background-image-a'),document.getElementById('background-image-b')];
     const backgroundVideo=document.getElementById('background-video');
     const getValue=(data,key)=>String(data.get(key)||'').trim();
-    const normalisePhone=value=>{\n      let phone=String(value||'').replace(/[^0-9+]/g,'');\n      if(phone.startsWith('+84')) phone='0'+phone.slice(3);\n      else if(phone.startsWith('84')&&phone.length>=10) phone='0'+phone.slice(2);\n      if(phone&& !phone.startsWith('0')) phone='0'+phone;\n      return phone;\n    };\n    const makeSubmissionId=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+    const normalisePhone=value=>{
+      let phone=String(value||'').replace(/[^0-9+]/g,'');
+      if(phone.startsWith('+84')) phone='0'+phone.slice(3);
+      else if(phone.startsWith('84')&&phone.length>=10) phone='0'+phone.slice(2);
+      if(phone&& !phone.startsWith('0')) phone='0'+phone;
+      return phone;
+    };
+    const makeSubmissionId=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
     const getOrCreateDeviceId=()=>{
       let deviceId=readDeviceState(DEVICE_ID_KEY);
       if(!deviceId){
