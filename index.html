@@ -23,10 +23,14 @@
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
     @media(max-width:650px){.hero{background-attachment:scroll}}
     .fade-out{animation:fade-out .65s ease forwards}.fade-in{animation:fade-in .75s ease both}@keyframes fade-out{to{opacity:0;transform:translateY(-8px)}}@keyframes fade-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-    @media(prefers-reduced-motion:reduce){.background-media img,.background-media video{transition:none}.fade-out,.fade-in{animation:none}}</style>
+    @media(prefers-reduced-motion:reduce){.background-media img,.background-media video{transition:none}.fade-out,.fade-in{animation:none}}
+    .music-toggle{position:fixed;right:16px;bottom:16px;z-index:1200;border:1px solid #e7c969;border-radius:999px;padding:9px 13px;background:#fffaf0e8;color:var(--red);box-shadow:0 8px 22px #43130f32;font-size:12px;font-weight:850;backdrop-filter:blur(6px)}.music-toggle:hover,.music-toggle:focus-visible{background:#fff0d5;outline:2px solid #f3cf70;outline-offset:2px}.music-toggle[aria-pressed="true"]{background:#8e241de8;color:#fff8e9}
+</style>
 </head>
 <body>
     <div class="background-media" id="background-media" aria-hidden="true"><video id="background-video" muted playsinline preload="metadata" poster="assets/ride-country-road.webp"></video><img class="active" id="background-image-a" src="assets/ride-country-road.webp" alt=""><img id="background-image-b" src="assets/group-gialai-2026.jpg" alt=""></div>
+  <audio id="background-audio" loop preload="metadata" src="https://cdn.pixabay.com/download/audio/2024/09/28/audio_09fadd8c29.mp3?filename=audiobay_bgm-asian-new-year-nhac-nen-video-245463.mp3"></audio>
+  <button class="music-toggle" id="music-toggle" type="button" aria-pressed="false" aria-label="Bật nhạc nền">🎵 Bật nhạc nền</button>
   <section class="hero" id="welcome" aria-labelledby="welcome-title">
     <div class="welcome" id="greeting-screen">
       <img class="logo" src="logo-group-81-gia-lai.png" alt="Logo Group đi xe máy về 81 Gia Lai">
@@ -113,6 +117,19 @@
     const submitButton=document.getElementById('submit-button');
     const backgroundImages=[document.getElementById('background-image-a'),document.getElementById('background-image-b')];
     const backgroundVideo=document.getElementById('background-video');
+    const backgroundAudio=document.getElementById('background-audio');
+    const musicToggle=document.getElementById('music-toggle');
+    let musicEnabled=false;
+    function setMusicState(enabled){
+      musicEnabled=enabled;
+      backgroundAudio.volume=.12;
+      if(enabled){backgroundAudio.play().catch(()=>{musicEnabled=false})}else{backgroundAudio.pause()}
+      musicToggle.setAttribute('aria-pressed',String(musicEnabled));
+      musicToggle.setAttribute('aria-label',musicEnabled?'Tắt nhạc nền':'Bật nhạc nền');
+      musicToggle.textContent=musicEnabled?'🔊 Nhạc nền đang bật':'🎵 Bật nhạc nền';
+    }
+    musicToggle.addEventListener('click',()=>setMusicState(!musicEnabled));
+
     const getValue=(data,key)=>String(data.get(key)||'').trim();
     const normalisePhone=value=>{
       let phone=String(value||'').replace(/[^0-9+]/g,'');
@@ -196,6 +213,7 @@
     function openForm(day){
       const deviceState=readDeviceState(DEVICE_KEY);
       if(DEVICE_BLOCK_ENABLED&&(deviceState==='1'||deviceState==='pending')){showSavedRegistration();return}
+      setMusicState(true);
       departureDay=day;
       document.getElementById('chosen-day').textContent='Ngày '+day;
       welcome.hidden=true;
